@@ -1,0 +1,21 @@
+# Python cache files (created automatically when you run code)
+__pycache__/
+*.pyc
+
+# Testing leftovers from pytest
+.pytest_cache/
+
+# Databases: never upload saved passwords!
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets like API keys or encryption keys (for later)
+.env
+*.key
+
+# Editor and OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
