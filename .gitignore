@@ -4,6 +4,7 @@ __pycache__/
 
 # Testing leftovers from pytest
 .pytest_cache/
+.venv/
 
 # Databases: never upload saved passwords!
 *.db
