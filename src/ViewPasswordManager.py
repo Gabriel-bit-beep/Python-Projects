@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import ttk
-import random
 
 # have a global dictonary to store all the users saved passwords and websites to save it into
 passwordManager = {}
@@ -10,13 +9,6 @@ def clearContent():
     for widgets in contentFrame.winfo_children():
         widgets.destroy()
 
-# this creates a random generated password based on the users length of password
-def createPassword():
-    string = "123456789abcdefghijklmnopqrstuvwxyz!@#$%^&*()<>?:"
-    password = ""
-    for i in range(16):
-        password += random.choice(string)
-    return password
 
 # this function just updates the global dictonary to save new passwords and where they want to be saved
 def updateManager(saved, password):
