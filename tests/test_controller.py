@@ -73,3 +73,7 @@ def test_get_all_function_change_doesnt_affect_original(controller):
     test = controller.get_all()
     test["canes"] = "1" * 8
     assert len(controller.get_all()) == 1
+
+def test_empty_site_is_invalid(controller):
+    assert not controller.add_password("", "a"*8)
+    assert not controller.get_all()
