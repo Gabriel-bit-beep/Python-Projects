@@ -18,21 +18,21 @@ def test_generate_password_are_always_valid():
 
 # we check to make sure that if we add a valid password, such as 8 a's and a site, we know that it should show up in our dict
 def test_valid_add_password(controller):
-    assert controller.add_password("Arby's", "aaaaaaaa")
-    assert controller.get_all() == {"Arby's": "aaaaaaaa"}
+    assert controller.add_password("Arby's", "aBc1ef1!")
+    assert controller.get_all() == {"Arby's": "aBc1ef1!"}
 
 # we check to make sure that once we added a valid password to a site in our dict, that we try to override 
 # the site with a different password, the function should check to see that the site already has a password and return false
 # also we check to make sure that the old password doesn't get overwritten 
 def test_same_site_twice_is_false(controller):
-    controller.add_password("Chrome", "bbbbbbbb")
-    assert not controller.add_password("Chrome", "aaaaaaaa")
-    assert controller.get_all() == {"Chrome" : "bbbbbbbb"}
+    controller.add_password("Chrome", "aBc1ef1!")
+    assert not controller.add_password("Chrome", "BB12#ccd")
+    assert controller.get_all() == {"Chrome" : "aBc1ef1!"}
 
 # this test just checks that a site isn't added to the dictonary yet so we can't change a password for a site that isn't added
 # then we check to see that the overall dictionary isn't changed at all
 def test_change_password_on_missing_site_is_false(controller):
-    assert not controller.change_password("Netflix", "aaaabbbb")
+    assert not controller.change_password("Netflix", "aBc1ef1!")
     assert controller.get_all() == {}
 
 # we check to see that once there is a valid password and site added to the dictonary
@@ -40,17 +40,17 @@ def test_change_password_on_missing_site_is_false(controller):
 # we should get a return value of False because it's not valid
 # then we go back and check to make sure that the original site and password aren't changed
 def test_change_password_with_invalid_password_is_false(controller):
-    controller.add_password("Apple", "aaaaaaaa")
+    controller.add_password("Apple", "aBc1efs!")
     assert not controller.change_password("Apple", "aaab")
-    assert controller.get_all() == {"Apple": "aaaaaaaa"}
+    assert controller.get_all() == {"Apple": "aBc1efs!"}
 
 # this test we just make sure that a valid password and site can be succesfully changed with a valid original site and a 
 # valid password
 # then we check to make sure that the new password is saved in the dictonary 
 def test_change_password_is_valid(controller):
-    controller.add_password("Best_Buy", "mm!@#gggd")
-    assert controller.change_password("Best_Buy", "12345678")
-    assert controller.get_all() == {"Best_Buy": "12345678"}
+    controller.add_password("Best_Buy", "mm!@1Gggd")
+    assert controller.change_password("Best_Buy", "aBc1ef1!")
+    assert controller.get_all() == {"Best_Buy": "aBc1ef1!"}
 
 # this is a built in tool in the pytest library
 # what this does is just allows us to make a tuple with a password and expected value
@@ -58,22 +58,25 @@ def test_change_password_is_valid(controller):
 @pytest.mark.parametrize("password, expected", [
     ("a" * 7, False),
     ("1111 555", False),
-    ("a" * 8, True),
-    ("b" * 24, True),
+    ("aBc21efs!", True),
+    ("BBBllk@#!asfCDs@weghty1h", True),
     ("a" * 25, False),
     ("\"" + "a" * 7, False),
-    ("aaaaaa!@#$", True),
+    ("aaaaaA!@#1$", True),
+    ("Abfrggrt%l", False),
+    ("12cveDefgKl", False),
+    ("980&*cdvrgth", False)
 ])
 def test_valid_passwords(password, expected):
     assert is_valid_password(password) == expected
 
 # this is testing to make sure that the original dictionary isn't changed when we call it and mess with it by adding stuff 
 def test_get_all_function_change_doesnt_affect_original(controller):
-    controller.add_password("Walmart", "a" * 8)
+    controller.add_password("Walmart", "aBc1efs!")
     test = controller.get_all()
     test["canes"] = "1" * 8
     assert len(controller.get_all()) == 1
 
 def test_empty_site_is_invalid(controller):
-    assert not controller.add_password("", "a"*8)
+    assert not controller.add_password("", "aBc1ef1!")
     assert not controller.get_all()
