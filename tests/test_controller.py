@@ -2,12 +2,15 @@
 import pytest
 from ControlPasswordManager import PasswordController, is_valid_password, generate_password
 from database import PasswordDatabase
+from cryptography.fernet import Fernet
 
 # add a fixed controller function that allows us to test the class seperatly without any left over from other tests
 @pytest.fixture
 def controller():
+    key = Fernet.generate_key()
+    cipher = Fernet(key)
     db = PasswordDatabase(":memory:")
-    control = PasswordController(db)
+    control = PasswordController(db, cipher)
     yield control
     db.close()
 
@@ -93,4 +96,15 @@ def test_delete_is_working(controller):
 def test_delete_missing_site_returns_false(controller):
     assert not controller.delete_site("Walmart")
     assert controller.get_all() == {}
+
+def test_add_password_stores_encrypted_value(controller):
+    controller.add_password("Hulu", "CMPsci#4")
+    value = controller.db.get_all()
+    assert value["Hulu"] != "CMPsci#4"
+
+def test_change_password_stores_encrypted_value(controller):
+    controller.add_password("Hulu", "CMPsci#4")
+    assert controller.change_password("Hulu", "SoNiboom!4")
+    value = controller.db.get_all()
+    assert value["Hulu"] != "SoNiboom!4"
 
