@@ -43,8 +43,9 @@ def is_valid_password(password: str) -> bool:
 # this is the class for the password that allows us to add passwords, retrieve all the passwords, change passwords, and define a dict
 class PasswordController:
     # stores the database object that we were given (a real file in app, in memory in tests) 
-    def __init__(self, db):
+    def __init__(self, db, cipher):
         self.db = db
+        self.cipher = cipher
 
     # this first checks if the password is safe to save and then saves it to the passwords database
     def add_password(self, site: str, password: str) -> bool:
@@ -55,22 +56,35 @@ class PasswordController:
         if not is_valid_password(password):
             return False
 
+        # before we save the password in the database, we'll encrypt it first then save it, so no one can read it in the database
+        encrypt_password = self.cipher.encrypt(password.encode()).decode()
+
         # if it passes all these checks, then we insert the password in our database and see if there's a duplicate or not
         # if there is we return false, if not we return true
-        return self.db.insert(site, password)
+        return self.db.insert(site, encrypt_password)
         
     # returns a dict of passwords to sites 
     def get_all(self) -> dict:
-        return self.db.get_all()
+        decrypt_password_dict = {}
+        encrypted_passwords = self.db.get_all()
+        for site, value in encrypted_passwords.items():
+            decrypt_password_dict[site] = self.cipher.decrypt(value).decode()
+
+        return decrypt_password_dict
+
 
     # this is allows us to update the database so that we can successfully change a site's password 
     def change_password(self, site: str, new_password: str) -> bool:
         # check to see if the password is not valid, if not we return false
         if not is_valid_password(new_password):
             return False
+
+        # after we verify that the password is correctly verified, we'll encrypt it and then save it to our database
+        encrypt_password = self.cipher.encrypt(new_password.encode()).decode()
+        
         # otherwise we update the database and return true if it successfully saved in the database.
         # if it returns false then we know that the site is not in the database
-        return self.db.update(site, new_password)
+        return self.db.update(site, encrypt_password)
 
     # this just delete the site that the user wants
     def delete_site(self, site: str) -> bool:

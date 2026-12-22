@@ -3,6 +3,9 @@ from tkinter import ttk
 from ControlPasswordManager import PasswordController, generate_password
 from database import PasswordDatabase
 from tkinter import messagebox
+from cryptography.fernet import Fernet
+from key_manager import load_or_create_key
+from pathlib import Path
 
 class PasswordApp(tk.Tk):
     def __init__(self, controller):
@@ -204,7 +207,13 @@ class PasswordApp(tk.Tk):
 
 
 if __name__ == "__main__":
-    db = PasswordDatabase("passwords.db")
-    app = PasswordApp(PasswordController(db))
+    MAIN_FOLDER = Path(__file__).resolve().parent.parent
+    KEY_PATH = MAIN_FOLDER / "secret.key"
+    key = load_or_create_key(KEY_PATH)
+    cipher = Fernet(key)
+
+    DB_PATH = MAIN_FOLDER / "passwords.db"
+    db = PasswordDatabase(DB_PATH)
+    app = PasswordApp(PasswordController(db, cipher))
     app.mainloop()
     db.close()
