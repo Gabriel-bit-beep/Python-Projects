@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from ControlPasswordManager import PasswordController, generate_password
+from database import PasswordDatabase
 from tkinter import messagebox
 
 class PasswordApp(tk.Tk):
@@ -12,7 +13,7 @@ class PasswordApp(tk.Tk):
         self.menu_combo_box = ttk.Combobox(
             self,
             state="readonly",
-            values=["Generate New Password", "Create New Password", "View Passwords", "Change Password", "Quit"]
+            values=["Generate New Password", "Create New Password", "View Passwords", "Change Password", "Delete", "Quit"]
         )
         self.menu_combo_box.pack(pady=5)
         self.menu_combo_box.bind('<<ComboboxSelected>>', self.on_menu_select)
@@ -37,6 +38,8 @@ class PasswordApp(tk.Tk):
             self.show_create()
         elif selected_item == "Change Password":
             self.show_change()
+        elif selected_item == "Delete":
+            self.show_delete()
 
     def show_view(self):
         self.clear_content()
@@ -143,6 +146,42 @@ class PasswordApp(tk.Tk):
             
         tk.Button(self.content, text="Generate", command=generate).pack()
 
+    def show_delete(self):
+        self.clear_content()
+        sites = list(self.controller.get_all())
+
+        if not sites:
+            tk.Label(self.content, text="Nothing currently Saved").pack()
+            return
+        
+
+        tk.Label(self.content, text="Please Select the Site you would like to Delete: ").pack()
+        sites_combo = ttk.Combobox(
+            self.content,
+            state = "readonly",
+            values=sorted(sites)
+        )
+        sites_combo.pack(pady=5)
+
+        status = ttk.Label(self.content, text="")
+        status.pack(pady=5)
+
+        def delete():
+            site = sites_combo.get()
+            if site == "":
+                status.config(text="ERROR PLEASE SELECT A SITE")
+                return
+
+            if self.controller.delete_site(site):
+                status.config(text="Successfully deleted Site off your list")
+                self.show_delete()
+                return
+            
+            status.config(text="ERROR SITE NOT FOUND")
+
+
+        tk.Button(self.content, text="Delete", command=delete).pack()
+
     def save_to_site(self, site, password, status):
         if site == "":
             status.config(text="ERROR: PLEASE ENTER A SITE")
@@ -165,5 +204,7 @@ class PasswordApp(tk.Tk):
 
 
 if __name__ == "__main__":
-    app = PasswordApp(PasswordController())
+    db = PasswordDatabase("passwords.db")
+    app = PasswordApp(PasswordController(db))
     app.mainloop()
+    db.close()

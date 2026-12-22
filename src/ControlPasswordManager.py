@@ -1,5 +1,6 @@
 import secrets
 import string
+from database import PasswordDatabase
 
 # this is a global Variable that we'll reuse in multiple functions that just give's all the characters in the alph, plus
 # letters and special characters that make a password strong and safe
@@ -41,36 +42,41 @@ def is_valid_password(password: str) -> bool:
 
 # this is the class for the password that allows us to add passwords, retrieve all the passwords, change passwords, and define a dict
 class PasswordController:
-    # define our dict that we will use and add into
-    def __init__(self):
-        self.passwords = {}
+    # stores the database object that we were given (a real file in app, in memory in tests) 
+    def __init__(self, db):
+        self.db = db
 
-    # this first checks if the password is safe to save and then saves it to the dictionary
+    # this first checks if the password is safe to save and then saves it to the passwords database
     def add_password(self, site: str, password: str) -> bool:
-        if site in self.passwords:
-            return False
-
+        # checks if there is a site slected, if not return false
         if site == "":
             return False
-        
-        if is_valid_password(password):
-            self.passwords[site] = password
-            return True
-        return False
-        
-    # returns a copy to the real password dictionary, so that it doesn't accidentaly mess with the real dict
-    def get_all(self) -> dict:
-        return dict(self.passwords)
-
-    # I know this is the same as the add_password but once we impliment a dql database this will help distiguish adding a 
-    # new password and changing an already exisiting password in the database 
-    def change_password(self, site: str, new_password: str) -> bool:
-        if site not in self.passwords:
+        # this checks to see if the password we want to save is not valid, if its not we return false
+        if not is_valid_password(password):
             return False
 
-        if is_valid_password(new_password):
-            self.passwords[site] = new_password
-            return True
-        return False
+        # if it passes all these checks, then we insert the password in our database and see if there's a duplicate or not
+        # if there is we return false, if not we return true
+        return self.db.insert(site, password)
+        
+    # returns a dict of passwords to sites 
+    def get_all(self) -> dict:
+        return self.db.get_all()
+
+    # this is allows us to update the database so that we can successfully change a site's password 
+    def change_password(self, site: str, new_password: str) -> bool:
+        # check to see if the password is not valid, if not we return false
+        if not is_valid_password(new_password):
+            return False
+        # otherwise we update the database and return true if it successfully saved in the database.
+        # if it returns false then we know that the site is not in the database
+        return self.db.update(site, new_password)
+
+    # this just delete the site that the user wants
+    def delete_site(self, site: str) -> bool:
+        # it will pass the site onto the database and will return true if the site is there
+        # if the site is not in the database then we will return false
+        return self.db.delete(site)
+
         
 

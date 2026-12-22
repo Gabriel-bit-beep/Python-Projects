@@ -1,0 +1,78 @@
+import pytest
+from database import PasswordDatabase
+
+
+@pytest.fixture
+def db():
+    db = PasswordDatabase(":memory:")
+    yield db
+    db.close()
+
+# basic test to see that the start of the table doesn't have any data saved already
+def test_get_all_is_valid(db):
+    assert db.get_all() == {}
+
+# checking to see that the insert and get_all fuctions work and we see a site with a password in the database
+def test_insert_is_valid(db):
+    assert db.insert("Netflix", "aBc!1234")
+    assert db.get_all() == {"Netflix" : "aBc!1234"}
+
+# we are checking that the unique site works as intented, there cannot be two site's with the same name
+# so this should return false and the password shouldn't update
+def test_insert_duplicate_site_returns_false(db):
+    db.insert("Netflix", "abC!1234")
+    assert not db.insert("Netflix", "abC!!!234")
+    assert db.get_all() == {"Netflix" : "abC!1234"}
+
+# this is checking to make sure that the update function is working in the database
+# so we insert a valid site and password and then change the password, then check to see that the database changed the sites password
+def test_update_is_valid(db):
+    db.insert("Target", "12345%Bx")
+    assert db.update("Target", "SonBooz!2")
+    assert db.get_all() == {"Target" : "SonBooz!2"}
+
+# this is testing to see that if we update one site, it works correctly but it doesn't change any other sites by accident
+def test_update_changes_only_one_site(db):
+    db.insert("Walmart", "SonBooz!2")
+    db.insert("Target", "12345%Bx")
+    assert db.update("Target", "BoomSooo!2")
+    assert db.get_all()["Target"] == "BoomSooo!2"
+    assert db.get_all()["Walmart"] == "SonBooz!2"
+
+# this checks to see that if there isn't a site in the database, that the database class returns false 
+# meaning nothing got updated
+def test_missing_site_returns_false(db):
+    assert not db.update("TjMax", "1234567!QB")
+    assert db.get_all() == {}
+
+# we check to see that if there is a valid site and password in the database
+# once the user choices to delete it, the site is no longer saved in the database 
+def test_delete_is_valid(db):
+    db.insert("Fry's", "CompSi!2")
+    assert db.delete("Fry's")
+    assert db.get_all() == {}
+
+# this is testing that if we try to delete a site that's not in the database, it should return false
+# and anything that is already in the database should be left alone and not change. 
+def test_delete_is_invalid(db):
+    db.insert("WingStop", "Nooo!@344")
+    assert not db.delete("ToyRUS")
+    assert db.get_all() == {"WingStop" : "Nooo!@344"}
+
+# this test just checks that if we delete one site, the other sites are still in the table unchanged 
+def test_delete_one_site_check_other_still_there(db):
+    db.insert("Chiptole", "CHI!234F")
+    db.insert("Best_buy", "BBF2br56(")
+    assert db.delete("Best_buy")
+    assert db.get_all() == {"Chiptole" : "CHI!234F"}
+
+# this test checks that after we successfully deleted a site, 
+# we reinsert it back to the table and we don't get an error message or a return of false
+def test_delete_site_then_reinsert_same_site(db):
+    db.insert("Chiptole", "CHI!234F")
+    assert db.delete("Chiptole")
+    assert db.get_all() == {}
+    assert db.insert("Chiptole", "CHI!234F")
+    assert db.get_all() == {"Chiptole": "CHI!234F"}
+    
+

@@ -1,11 +1,15 @@
 # importing the necessary libraries to begin testing
 import pytest
 from ControlPasswordManager import PasswordController, is_valid_password, generate_password
+from database import PasswordDatabase
 
 # add a fixed controller function that allows us to test the class seperatly without any left over from other tests
 @pytest.fixture
 def controller():
-    return PasswordController()
+    db = PasswordDatabase(":memory:")
+    control = PasswordController(db)
+    yield control
+    db.close()
 
 # checking to make sure that the tests are actually empty when we don't add anything
 def test_get_all_starts_empty(controller):
@@ -80,3 +84,13 @@ def test_get_all_function_change_doesnt_affect_original(controller):
 def test_empty_site_is_invalid(controller):
     assert not controller.add_password("", "aBc1ef1!")
     assert not controller.get_all()
+
+def test_delete_is_working(controller):
+    controller.add_password("Netflix", "SoniBoo1!")
+    assert controller.delete_site("Netflix")
+    assert controller.get_all() == {}
+
+def test_delete_missing_site_returns_false(controller):
+    assert not controller.delete_site("Walmart")
+    assert controller.get_all() == {}
+
