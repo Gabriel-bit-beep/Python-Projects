@@ -74,5 +74,20 @@ def test_delete_site_then_reinsert_same_site(db):
     assert db.get_all() == {}
     assert db.insert("Chiptole", "CHI!234F")
     assert db.get_all() == {"Chiptole": "CHI!234F"}
-    
+
+# this test will just test that the database master password table returns empty if we haven't put anything in
+def test_master_password_table_get_master_hash_return_None(db):
+    assert db.get_master_hash() is None
+
+# this test will test to ensure that the password we save in the database, will return the same string when we call the function get_master_hash
+def test_master_password_table_saved_hash_comes_back_same(db):
+    db.save_master_hash("fake_master_password")
+    assert db.get_master_hash() == "fake_master_password"
+
+# this function will test that if we try to insert two different passwords in the master_password database, that it should return false
+# and also it shouldn't replace the old hash master password already in the database
+def test_master_password_table_save_two_master_password_returns_false(db):
+    db.save_master_hash("fake_master_password")
+    assert not db.save_master_hash("second_master_password")
+    assert db.get_master_hash() == "fake_master_password"
 

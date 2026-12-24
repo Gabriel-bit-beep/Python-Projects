@@ -15,6 +15,15 @@ class PasswordDatabase:
         # at the end of every sql INSERT UPDATE OR DELETE query we must always commit our change
         self.conn.commit()
 
+        # we will create a new table, but this time this will just be for the hash passwords
+        # we have an id integer of only one because there can't be a second row with another password
+        self.conn.execute(""" CREATE TABLE IF NOT EXISTS master_password(
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            master_hash TEXT NOT NULL)
+        """)
+
+        self.conn.commit()
+
     # this is a function that will allow us to enter data into our table of passwords
     def insert(self, site: str, password: str) -> bool:
         try:
@@ -53,6 +62,31 @@ class PasswordDatabase:
             return False
         
         return True
+
+    # this function will use the master_password table and insert the master password with an id of 1
+    def save_master_hash(self, master_hash: str) -> bool:
+        # we will try to execute the sql query and see if there isn't already a password inside
+        try:
+            self.conn.execute("INSERT INTO master_password (id, master_hash) VALUES (?,?)", (1, master_hash))
+            self.conn.commit()
+        # if there already is a password, we will raise an error and return false
+        except sqlite3.IntegrityError:
+            return False
+        # if there isn't a password we will return True and save the master password inside the table
+        else:
+            return True
+
+    # this function will retrieve the master password
+    def get_master_hash(self):
+        res = self.conn.execute("SELECT master_hash FROM master_password")
+        row = res.fetchone()
+
+        # this checks to see if there even is a row with a master password already saved
+        # if not we will return None, meaning there is not a master password saved in the database
+        if row is None:
+            return None
+        # if there is, we will return the password, but as a string and not as a tuple
+        return row[0]
 
     #close the database safely
     def close(self):
