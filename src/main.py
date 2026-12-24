@@ -5,6 +5,9 @@ from ViewPasswordManager import PasswordApp
 from key_manager import load_or_create_key
 from pathlib import Path
 
+# this is a main function that will just run our application for us cleanly 
+# before I had the view run everything and it doesn't look right or clean for my artictecture type Im going for
+# so I made a main file that runs everything for us
 def main():
     MAIN_FOLDER = Path(__file__).resolve().parent.parent
     KEY_PATH = MAIN_FOLDER / "secret.key"

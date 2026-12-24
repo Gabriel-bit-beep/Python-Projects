@@ -6,3 +6,4 @@ pluggy==1.7.0
 pycparser==3.12
 Pygments==2.21.0
 pytest==9.2.0
+bcrypt==5.1.0
