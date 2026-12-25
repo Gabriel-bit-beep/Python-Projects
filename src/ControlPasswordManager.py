@@ -91,6 +91,3 @@ class PasswordController:
         # it will pass the site onto the database and will return true if the site is there
         # if the site is not in the database then we will return false
         return self.db.delete(site)
-
-        
-

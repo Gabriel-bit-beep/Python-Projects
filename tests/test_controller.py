@@ -108,3 +108,7 @@ def test_change_password_stores_encrypted_value(controller):
     value = controller.db.get_all()
     assert value["Hulu"] != "SoNiboom!4"
 
+def test_add_password_with_invalid_string_returns_false(controller):
+    assert not controller.add_password("Best", "aaab")
+    assert controller.get_all() == {}
+
