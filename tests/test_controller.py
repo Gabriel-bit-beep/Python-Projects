@@ -1,7 +1,7 @@
 # importing the necessary libraries to begin testing
 import pytest
-from ControlPasswordManager import PasswordController, is_valid_password, generate_password
-from database import PasswordDatabase
+from passwords.ControlPasswordManager import PasswordController, is_valid_password, generate_password
+from database.database import PasswordDatabase
 from cryptography.fernet import Fernet
 
 # add a fixed controller function that allows us to test the class seperatly without any left over from other tests
@@ -107,4 +107,8 @@ def test_change_password_stores_encrypted_value(controller):
     assert controller.change_password("Hulu", "SoNiboom!4")
     value = controller.db.get_all()
     assert value["Hulu"] != "SoNiboom!4"
+
+def test_add_password_with_invalid_string_returns_false(controller):
+    assert not controller.add_password("Best", "aaab")
+    assert controller.get_all() == {}
 
