@@ -3,6 +3,8 @@ from database.database import PasswordDatabase
 from cryptography.fernet import Fernet
 from passwords.ViewPasswordManager import PasswordApp
 from passwords.key_manager import load_or_create_key
+from login.ViewLogin import LoginWindow
+from login.ControlLogin import LoginController
 from pathlib import Path
 
 # this is a main function that will just run our application for us cleanly 
@@ -16,6 +18,14 @@ def main():
   
     DB_PATH = MAIN_FOLDER / "passwords.db"
     db = PasswordDatabase(DB_PATH)
+
+    login_window = LoginWindow(LoginController(db))
+    login_window.mainloop()
+
+    if not login_window.logged_in:
+        db.close()
+        return
+
     app = PasswordApp(PasswordController(db, cipher))
     app.mainloop()
     db.close()  
