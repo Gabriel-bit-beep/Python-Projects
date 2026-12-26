@@ -91,3 +91,18 @@ def test_master_password_table_save_two_master_password_returns_false(db):
     assert not db.save_master_hash("second_master_password")
     assert db.get_master_hash() == "fake_master_password"
 
+# for this test we are just checking that the table we made doesn't have anything saved
+def test_get_salt_returns_None(db):
+    assert db.get_salt() is None
+
+# this test is checking that if we save raw bytes to the table, it'll actually save these raw bytes and then when we call get_salt, it returns those exact bytes that we saved 
+def test_save_salt_then_get_salt_returns_true(db):
+    assert db.save_salt(b"123456789")
+    assert db.get_salt() == b"123456789"
+
+# for this test, we randomn bytes into the table, then we trying saving another random bytes, which should return false and not allow us to do this since we already have something
+# saved in the table. next thing that we should do is test that the original bytes didnt get overwritten. 
+def test_save_second_salt_returns_false_and_doesnt_override_already_saved_salt(db):
+    db.save_salt(b"abcdefghijkl")
+    assert db.save_salt(b"123456789") is False
+    assert db.get_salt() == b"abcdefghijkl"
