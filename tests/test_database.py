@@ -1,5 +1,5 @@
 import pytest
-from database import PasswordDatabase
+from database.database import PasswordDatabase
 
 
 @pytest.fixture

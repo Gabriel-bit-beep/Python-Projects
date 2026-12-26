@@ -1,8 +1,8 @@
-from ControlPasswordManager import PasswordController
-from database import PasswordDatabase
+from passwords.ControlPasswordManager import PasswordController
+from database.database import PasswordDatabase
 from cryptography.fernet import Fernet
-from ViewPasswordManager import PasswordApp
-from key_manager import load_or_create_key
+from passwords.ViewPasswordManager import PasswordApp
+from passwords.key_manager import load_or_create_key
 from pathlib import Path
 
 # this is a main function that will just run our application for us cleanly 

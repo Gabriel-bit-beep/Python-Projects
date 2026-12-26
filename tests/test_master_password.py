@@ -1,4 +1,4 @@
-from master_password import hash_master_password, check_master_password
+from login.master_password import hash_master_password, check_master_password
 
 # this test just checks that if we call the function to hash our password
 # if we try to call the checkers with the original password, will it pass, and it will

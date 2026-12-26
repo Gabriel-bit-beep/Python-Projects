@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
-from ControlPasswordManager import generate_password
+from passwords.ControlPasswordManager import generate_password
 
 class PasswordApp(tk.Tk):
     def __init__(self, controller):

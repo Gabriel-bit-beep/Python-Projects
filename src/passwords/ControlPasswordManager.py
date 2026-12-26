@@ -1,6 +1,6 @@
 import secrets
 import string
-from database import PasswordDatabase
+from database.database import PasswordDatabase
 
 # this is a global Variable that we'll reuse in multiple functions that just give's all the characters in the alph, plus
 # letters and special characters that make a password strong and safe

@@ -1,6 +1,6 @@
 import pytest
-from database import PasswordDatabase
-from ControlLogin import LoginController
+from database.database import PasswordDatabase
+from login.ControlLogin import LoginController
 
 @pytest.fixture
 def db():

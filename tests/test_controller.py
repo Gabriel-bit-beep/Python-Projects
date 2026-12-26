@@ -1,7 +1,7 @@
 # importing the necessary libraries to begin testing
 import pytest
-from ControlPasswordManager import PasswordController, is_valid_password, generate_password
-from database import PasswordDatabase
+from passwords.ControlPasswordManager import PasswordController, is_valid_password, generate_password
+from database.database import PasswordDatabase
 from cryptography.fernet import Fernet
 
 # add a fixed controller function that allows us to test the class seperatly without any left over from other tests

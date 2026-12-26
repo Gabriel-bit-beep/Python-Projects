@@ -1,4 +1,4 @@
-from master_password import hash_master_password, check_master_password
+from login.master_password import hash_master_password, check_master_password
 
 class LoginController:
     def __init__(self, db):

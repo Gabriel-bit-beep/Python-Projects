@@ -1,4 +1,4 @@
-from key_manager import load_or_create_key
+from passwords.key_manager import load_or_create_key
 from cryptography.fernet import Fernet
 
 
