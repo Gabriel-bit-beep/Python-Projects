@@ -24,6 +24,14 @@ class PasswordDatabase:
 
         self.conn.commit()
 
+        # for this table this is where we will save the salt that will kelp us decrypt our password more securly. we use BLOB since we are going to be saving random bytes of data
+        self.conn.execute(""" CREATE TABLE IF NOT EXISTS saved_salt (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            salt BLOB NOT NULL)
+        """)
+
+        self.conn.commit()
+
     # this is a function that will allow us to enter data into our table of passwords
     def insert(self, site: str, password: str) -> bool:
         try:
@@ -86,6 +94,32 @@ class PasswordDatabase:
         if row is None:
             return None
         # if there is, we will return the password, but as a string and not as a tuple
+        return row[0]
+
+    # when this function is called, we will save the random bytes in the database
+    def save_salt(self, salt):
+        #only one salt is allowed, because a different salt would make a different key and lock us out of our saved passwords.
+        try:
+            self.conn.execute("INSERT INTO saved_salt (id, salt) VALUES (?,?)", (1, salt))
+            self.conn.commit()
+        # if there already is a salt saved in the table we raise an error and return false
+        except sqlite3.IntegrityError:
+            return False
+        # otherwise we successfully save the salt and return true 
+        else:
+            return True
+
+    def get_salt(self):
+        # we execute this sql command to get the salt saved into our table
+        res = self.conn.execute("SELECT salt FROM saved_salt")
+        # then we save it as a tuple
+        row = res.fetchone()
+
+        # then we check to see if there even is anything in the table, and if there isn't then we return None
+        if row is None:
+            return None
+
+        # otherwise we return the raw bytes 
         return row[0]
 
     #close the database safely

@@ -2,7 +2,6 @@ from passwords.ControlPasswordManager import PasswordController
 from database.database import PasswordDatabase
 from cryptography.fernet import Fernet
 from passwords.ViewPasswordManager import PasswordApp
-from passwords.key_manager import load_or_create_key
 from login.ViewLogin import LoginWindow
 from login.ControlLogin import LoginController
 from pathlib import Path
@@ -12,20 +11,22 @@ from pathlib import Path
 # so I made a main file that runs everything for us
 def main():
     MAIN_FOLDER = Path(__file__).resolve().parent.parent
-    KEY_PATH = MAIN_FOLDER / "secret.key"
-    key = load_or_create_key(KEY_PATH)
-    cipher = Fernet(key)
-  
     DB_PATH = MAIN_FOLDER / "passwords.db"
     db = PasswordDatabase(DB_PATH)
 
+    # this will load up the login window so the user has to login with a master password already saved, or make a new one
     login_window = LoginWindow(LoginController(db))
     login_window.mainloop()
 
+    # then check to see if the app is not running, if its not we close the database and leave the if statement
     if not login_window.logged_in:
         db.close()
         return
 
+    # then here we will get the cipher we need to be able to encrypt and decrypt our passwords in our database
+    cipher = Fernet(login_window.key)
+
+    # then we will run the app, and then pass in our database and cipher we will be user
     app = PasswordApp(PasswordController(db, cipher))
     app.mainloop()
     db.close()  
