@@ -1,6 +1,7 @@
 import pytest
 from database.database import PasswordDatabase
 from login.ControlLogin import LoginController
+from passwords.key_derivation import derive_key
 
 @pytest.fixture
 def db():
@@ -68,3 +69,30 @@ def test_create_master_password_with_minimum_requried_character_returns_true(db)
 def test_create_master_password_with_more_than_the_max_allowed_returns_false(db):
     login = LoginController(db)
     assert not login.create_master_password("a" * 73)
+
+# for this test, we will call the get_key function but with nothing in the database.
+# then we will check to see that the salt actually saved in the database 
+def test_get_key_saves_salt_in_database(db):
+    login = LoginController(db)
+    login.get_key("valid_password")
+    assert len(db.get_salt()) == 16
+
+# for this test, if we give it the same master password, then we should get the same key's back 
+# this is to ensure no matter how many times the user logs in, we get the same key back so we can decipher the passwords
+def test_get_key_twice_with_same_password_returns_same_key(db):
+    login = LoginController(db)
+    key1 = login.get_key("ssame_passwordd")
+    key2 = login.get_key("ssame_passwordd")
+    assert key1 == key2
+
+# for this test we will first save the salt in the database
+# then from here we will get the key with a master password and check that the key we got is equal to the key we would get
+# if we just called derive_key function with our master password and salt. From here we check that the database still has our salt
+# and doesn't replace it with a new salt just because we called the get_key function
+def test_save_salt_then_get_key_is_still_in_database(db):
+    assert db.save_salt(b"123456789")
+    login = LoginController(db)
+    key = login.get_key("a_valid_password")
+    assert key == derive_key("a_valid_password", b"123456789")
+    assert db.get_salt() == b"123456789"
+    
