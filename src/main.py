@@ -14,15 +14,19 @@ def main():
     DB_PATH = MAIN_FOLDER / "passwords.db"
     db = PasswordDatabase(DB_PATH)
 
+    # this will load up the login window so the user has to login with a master password already saved, or make a new one
     login_window = LoginWindow(LoginController(db))
     login_window.mainloop()
 
+    # then check to see if the app is not running, if its not we close the database and leave the if statement
     if not login_window.logged_in:
         db.close()
         return
 
+    # then here we will get the cipher we need to be able to encrypt and decrypt our passwords in our database
     cipher = Fernet(login_window.key)
 
+    # then we will run the app, and then pass in our database and cipher we will be user
     app = PasswordApp(PasswordController(db, cipher))
     app.mainloop()
     db.close()  

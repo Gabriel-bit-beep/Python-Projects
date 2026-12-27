@@ -34,6 +34,7 @@ class LoginWindow(tk.Tk):
                 entry.delete(0, tk.END)
                 return
 
+            # this is used to save the key we get from our master password and our randomly generated salt
             self.key = self.login_control.get_key(user_password)
             # if it passes the login checker then we will set logged_in to true and then destroy the window 
             self.logged_in = True
@@ -70,6 +71,7 @@ class LoginWindow(tk.Tk):
                 status.config(text="Error, password must be between 15 and 72 characters")
                 return
 
+            # this is used to save the key we get from our master password and our randomly generated salt
             self.key = self.login_control.get_key(password)
             self.logged_in = True
             self.destroy()
