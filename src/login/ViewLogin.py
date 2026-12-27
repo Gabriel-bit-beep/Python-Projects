@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
+from login.ControlLogin import LoginController
 
 # first we will make a class for the login screen so someone can login with there master password or create one if its there first time
 class LoginWindow(tk.Tk):
@@ -7,6 +8,7 @@ class LoginWindow(tk.Tk):
         super().__init__()
         self.login_control = login_control
         self.logged_in = False
+        self.key = None
         self.title("Login Page")
         if self.login_control.is_first_time():
             self.show_create_master_password()
@@ -31,6 +33,8 @@ class LoginWindow(tk.Tk):
                 status.config(text="Error: Incorrect password, please try again")
                 entry.delete(0, tk.END)
                 return
+
+            self.key = self.login_control.get_key(user_password)
             # if it passes the login checker then we will set logged_in to true and then destroy the window 
             self.logged_in = True
             self.destroy()
@@ -66,6 +70,7 @@ class LoginWindow(tk.Tk):
                 status.config(text="Error, password must be between 15 and 72 characters")
                 return
 
+            self.key = self.login_control.get_key(password)
             self.logged_in = True
             self.destroy()
 
