@@ -1,6 +1,6 @@
 import pytest
 from database.database import PasswordDatabase
-
+import sqlite3
 
 @pytest.fixture
 def db():
@@ -106,3 +106,39 @@ def test_save_second_salt_returns_false_and_doesnt_override_already_saved_salt(d
     db.save_salt(b"abcdefghijkl")
     assert db.save_salt(b"123456789") is False
     assert db.get_salt() == b"abcdefghijkl"
+
+# this test just checks that if we have passwords, sites, master_hash, and salt in the database and then call the change_master
+# that it should be able to save the new passwords, but also change the salt and master_hash tables with new values and check that
+# they saved correctly
+def test_change_master_changes_master_hash_salt_and_saves_new_passwords(db):
+    assert db.insert("Netflix", "valid_password")
+    assert db.insert("best_buy", "second_valid_password")
+    assert db.save_master_hash("hash_123456789")
+    assert db.save_salt(b"abcdefghijk")
+
+    passwords = {"Netflix": "new_password", "best_buy": "new_second_valid_password"}
+
+    db.change_master(passwords, "new_hash_34456", b"new_salt44523")
+    assert db.get_salt() == b"new_salt44523"
+    assert db.get_master_hash() == "new_hash_34456"
+    assert db.get_all()["Netflix"] == "new_password"
+    assert db.get_all()["best_buy"] == "new_second_valid_password"
+
+# for this function, it will test that once we have passwords, salt, and saved hash already in the database,
+# that when we try to call the function with new passwords and salt but with no master_hash, we should get an error and nothing
+# in the database should change
+def test_change_master_fails_halfway_and_nothing_saves_in_database(db):
+    assert db.insert("Netflix", "valid_password")
+    assert db.insert("best_buy", "second_valid_password")
+    assert db.save_master_hash("hash_123456789")
+    assert db.save_salt(b"abcdefghijk")
+
+    passwords = {"Netflix": "new_password", "best_buy": "new_second_valid_password"}
+    with pytest.raises(sqlite3.IntegrityError):
+        db.change_master(passwords, None, b"new_salt12345")
+
+    assert db.get_salt() == b"abcdefghijk"
+    assert db.get_master_hash() == "hash_123456789"
+    assert db.get_all()["Netflix"] == "valid_password"
+    assert db.get_all()["best_buy"] == "second_valid_password"
+
