@@ -1,18 +1,20 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from cryptography.fernet import Fernet
 from passwords.ControlPasswordManager import generate_password
 
 class PasswordApp(tk.Tk):
-    def __init__(self, controller):
+    def __init__(self, controller, login_control):
         super().__init__()
         self.controller = controller
+        self.login_control = login_control
         self.title("Password Manager")
         ttk.Label(self, text="Welcome to your Password Manager\n").pack()
         self.menu_combo_box = ttk.Combobox(
             self,
             state="readonly",
-            values=["Generate New Password", "Create New Password", "View Passwords", "Change Password", "Delete", "Quit"]
+            values=["Generate New Password", "Create New Password", "View Passwords", "Change Password", "Change Master Password", "Delete", "Quit"]
         )
         self.menu_combo_box.pack(pady=5)
         self.menu_combo_box.bind('<<ComboboxSelected>>', self.on_menu_select)
@@ -39,6 +41,8 @@ class PasswordApp(tk.Tk):
             self.show_change()
         elif selected_item == "Delete":
             self.show_delete()
+        elif selected_item == "Change Master Password":
+            self.show_change_master_password()
 
     def show_view(self):
         self.clear_content()
@@ -180,6 +184,51 @@ class PasswordApp(tk.Tk):
 
 
         tk.Button(self.content, text="Delete", command=delete).pack()
+
+    def show_change_master_password(self):
+        self.clear_content()
+        tk.Label(self.content, text="Please enter Your current password!").pack()
+        entry = tk.Entry(self.content, show="*")
+        entry.pack(pady=5)
+        tk.Label(self.content, text="Please Enter your New Master Password, it must be between 15 and 72 characters long").pack()
+        entry2 = tk.Entry(self.content, show="*")
+        entry2.pack()
+        tk.Label(self.content, text="Confirm your new Master Password").pack()
+        entry3 = tk.Entry(self.content, show="*")
+        entry3.pack(pady=5)
+
+        status = tk.Label(self.content, text="")
+        status.pack()
+
+        def change():
+            old_master_password = entry.get()
+            new_master_password = entry2.get()
+            confirm_master_password = entry3.get()
+
+            if new_master_password != confirm_master_password:
+                status.config(text="Error, New Master Passwords don't match, Please try again")
+                return
+
+            if old_master_password == "" or new_master_password == "":  
+                status.config(text="Error, Please enter current master Password and Enter your New master password")
+                return
+
+            if not self.login_control.login(old_master_password):
+                status.config(text="Error, Current Master Password is wrong, Please try again")
+                return
+
+            success = self.login_control.change_master_password(old_master_password, new_master_password)
+
+            if not success:
+                status.config(text="Error, Length of the new Master Password must be between 15 and 72 character long")
+                return
+
+            self.controller.cipher = Fernet(self.login_control.get_key(new_master_password))
+            status.config(text="Successfully saved your new Master Password")
+
+
+        tk.Button(self.content, text="Change", command=change).pack()
+
 
     def save_to_site(self, site, password, status):
         if site == "":

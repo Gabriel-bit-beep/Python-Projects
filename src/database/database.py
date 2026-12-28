@@ -122,6 +122,19 @@ class PasswordDatabase:
         # otherwise we return the raw bytes 
         return row[0]
 
+    def change_master(self, passwords, master_hash, salt):
+        # this saved the new passwords, salt, and master hash all at once
+        # if anything fails then the block undo's everything, so we never end up with half of the old key and half with a new one
+        with self.conn:
+            # this just loops through the dictionary and updates the table of passwords with a new password with the site
+            for site, password in passwords.items():
+                self.conn.execute("UPDATE passwords SET password = ? WHERE site = ?", (password, site))
+
+            # then we update our salt and master_hash so we can be able to decrypt our new passwords, without accidently losing them
+            # to our old master_hash and salt
+            self.conn.execute("UPDATE saved_salt SET salt = ? WHERE id = 1", (salt,))
+            self.conn.execute("UPDATE master_password SET master_hash = ? WHERE id = 1", (master_hash,))
+
     #close the database safely
     def close(self):
         self.conn.close()

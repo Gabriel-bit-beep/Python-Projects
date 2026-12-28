@@ -1,6 +1,8 @@
 from login.master_password import hash_master_password, check_master_password
 import os
 from passwords.key_derivation import derive_key
+from cryptography.fernet import Fernet
+from passwords.reencrypt import reencrypt_all
 
 class LoginController:
     def __init__(self, db):
@@ -44,3 +46,35 @@ class LoginController:
 
         # then we return the key so we can decrypt our password
         return derive_key(password, salt)
+
+    # this function will take the current password and new password, swap the old passwords with the new encryption and save them to the database
+    def change_master_password(self, current_password: str, new_password: str) -> bool:
+        # first we check to see if teh current password is even correct, if not then we return false
+        if not self.login(current_password):
+            return False
+        # we also check to make sure that the new password is even of length for it to be saved in the database. if it doesn't pass the checks then we return false
+        if len(new_password) < 15 or len(new_password.encode()) > 72:
+            return False
+
+        # then we will get our old cipher by calling our key with the current password so that we may be able to unlock our passwords
+        old_cipher = Fernet(self.get_key(current_password))
+        # then we generate 16 random bytes and use this as our new salt
+        new_salt = os.urandom(16)
+        # then we will get our new cipher by deriving a new key using our new password and our new random salt that we just created. and wrapping all this in the Fernet class
+        new_cipher = Fernet(derive_key(new_password, new_salt))
+
+        # then we will get our old passwords that are saved in the database and save it as a varaible as a dictionary
+        old_passwords = self.db.get_all()
+        # then we will reencrypt al the old passwords, passing in our old cipher to be able to defcrypt them and then passing in our new cipher so that we may reencrypt our 
+        # old passwords with a new cipher
+        new_passwords = reencrypt_all(old_passwords, old_cipher, new_cipher)
+        # then we will get our new master_hash as a bcrypt, passing in our new_password so that we can safely save it into our database and check that our master_password is correct when we log in
+        new_hash_master_password = hash_master_password(new_password)
+
+        # after encrypting our old passwords, getting our bcrypt hash_password, and generating our new salt, we will then pass it to the database and save our new hash master, salt, and our
+        # newly encrypted passwords
+        self.db.change_master(new_passwords, new_hash_master_password, new_salt)
+        # at the very end if we don't get an error message then we will return true
+        return True
+
+        
